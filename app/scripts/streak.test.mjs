@@ -21,6 +21,12 @@ test('a lesson on the next calendar day increments the streak across month and y
   assert.equal(dec.lastStudyDate, '2027-01-01');
 });
 
+test('a local calendar-day streak survives the spring daylight-saving transition', () => {
+  const result = recordStudyDay(state(3, '2026-03-29'), new Date(2026, 2, 30, 0, 30));
+  assert.equal(result.streakDays, 4);
+  assert.equal(result.lastStudyDate, '2026-03-30');
+});
+
 test('a missed calendar day resets the streak to one', () => {
   const result = recordStudyDay(state(9, '2026-12-13'), new Date(2026, 11, 15, 8));
   assert.equal(result.streakDays, 1);
