@@ -14,7 +14,7 @@
 
 ## Автоматизация GitHub
 
-В репозитории настроены quality workflow, CodeQL workflow для JS/TS и Dependabot для npm/Actions. Их применение к основной ветке `main` начнётся после merge этих файлов; настройки secret scanning, push protection и branch protection требуют отдельного действия владельца. Локальный CI-набор проверок ниже проходит; результат удалённого запуска новых workflow следует подтвердить в Actions после публикации/merge.
+В репозитории настроены quality workflow, CodeQL workflow для JS/TS и Dependabot для npm/Actions. Оба workflow успешно выполнены в GitHub Actions на текущей feature-ветке после обновления actions до Node 24-совместимых major versions. Их применение к основной ветке `main` и плановые Dependabot PR начнутся после merge этих файлов; настройки secret scanning, push protection и branch protection требуют отдельного действия владельца. Успешный запуск означает, что проверки прошли, но не заменяет ручной аудит и сам по себе не является утверждением об отсутствии security findings.
 
 ## Выполнено и проверено
 
