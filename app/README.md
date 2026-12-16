@@ -73,7 +73,7 @@ Debug APK появится в `android/app/build/outputs/apk/debug/app-debug.apk
 
 ## Автоматические проверки
 
-GitHub Actions workflow `.github/workflows/quality.yml` запускается при push, pull request и вручную. Он устанавливает зависимости из lockfile, выполняет production-сборку (включая тесты данных и серии), проверяет advisories уровня high и запускает структурный валидатор учебного контента. Он не выполняет визуальную проверку UI, browser E2E или сборку APK.
+GitHub Actions workflow `.github/workflows/quality.yml` запускается при push, pull request и вручную. Он устанавливает зависимости из lockfile, выполняет production-сборку (включая тесты данных и серии), проверяет advisories уровня high и запускает структурный валидатор учебного контента. `.github/workflows/codeql.yml` настраивает анализ JS/TS, а `.github/dependabot.yml` — еженедельные PR на обновления npm и GitHub Actions. Это настройки в текущей ветке; для постоянного CodeQL/Dependabot на основной ветке их надо внести в `main`. Инструкции владельцу репозитория: [`.github/SECURITY-SETUP.md`](../.github/SECURITY-SETUP.md). Эти workflows не выполняют визуальную проверку UI, browser E2E или сборку APK; внешний GitHub Marketplace apps не установлены.
 
 ## Текущий QA-отчёт
 
