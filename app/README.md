@@ -71,6 +71,10 @@ Debug APK появится в `android/app/build/outputs/apk/debug/app-debug.apk
 - `public/sw.js`, `public/manifest.webmanifest` — базовая PWA/offline-оболочка.
 - `capacitor.config.ts`, `android/` — оболочка приложения Android.
 
+## Автоматические проверки
+
+GitHub Actions workflow `.github/workflows/quality.yml` запускается при push, pull request и вручную. Он устанавливает зависимости из lockfile, выполняет production-сборку (включая тесты данных и серии), проверяет advisories уровня high и запускает структурный валидатор учебного контента. Он не выполняет визуальную проверку UI, browser E2E или сборку APK.
+
 ## Текущий QA-отчёт
 
 Сводка сборки, smoke-тестов, ограничений и статуса Android toolchain: [`QA-REPORT.md`](QA-REPORT.md). Исходный замысел трёх предметов и этапность запуска: [`review/PRODUCT-VISION.md`](review/PRODUCT-VISION.md). Пояснение к сохранённому содержательному аудиту — [`review/README.md`](review/README.md).
