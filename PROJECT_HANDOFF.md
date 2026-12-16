@@ -30,7 +30,7 @@
 - GitHub Actions `.github/workflows/quality.yml` проверяет сборку, data/streak tests, npm advisories уровня high и структуру контента на push/PR/manual dispatch. `.github/workflows/codeql.yml` добавляет CodeQL для JS/TS, `.github/dependabot.yml` — еженедельные npm и Actions updates. Это пока конфигурация в feature branch; default branch репозитория — `main`, значит Dependabot и постоянный CodeQL на main требуют merge. Подробно: `.github/SECURITY-SETUP.md`.
 - Browser E2E, ручной UI и APK сборка в CI пока не входят; Playwright/Vitest не добавлялись без описанных сценариев, Sonar/Codecov/PR Agent не устанавливались. Настройки security/secret scanning и Branch protection требуют подтверждения владельца репозитория и зависят от GitHub plan.
 - `app/src/App.tsx` остаётся большим модулем (~44 KB). Рефакторить постепенно и по одному связанному блоку, опираясь на тесты; функцию серии уже выделили в `src/streak.mjs`. Не переписывать файл целиком.
-- `app/src/App.tsx` остаётся большим модулем (~44 KB). Рефакторить постепенно и по одному связанному блоку, опираясь на тесты; функцию серии уже выделили в `src/streak.mjs`. Не переписывать файл целиком.
+- UX-fix: если каталог материалов недоступен, вместо вечного «загружается» показывается сообщение об ошибке с кнопкой повтора.
 
 ## Учебные данные и пользовательская библиотека
 
@@ -64,7 +64,7 @@
 - `cd app && npx cap sync android` — PASS, Android assets синхронизированы.
 - `python scripts/validate_content.py` — PASS, структурная проверка; не проверяет истинность фактов.
 - `git diff --check` — PASS в последнем коммите.
-- HTTP smoke для dev-сервера проходил на app shell, каталоге, уроке, тесте, разделе, манифесте материалов и локальных файлах.
+- HTTP smoke свежего dev-сервера прошёл: app shell и UI-маршруты, catalog/material manifests, первый lesson/quiz/section review и их JSON/Markdown, service worker/manifest/icon — 200; JSON парсится.
 - APK/Gradle build и ручной UI/e2e на Android — НЕ ПРОВЕРЕНЫ.
 
 ## Приоритетный план
