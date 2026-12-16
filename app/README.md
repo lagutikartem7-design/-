@@ -79,6 +79,7 @@ Debug APK появится в `android/app/build/outputs/apk/debug/app-debug.apk
 
 ```bash
 npm run build
+npm run test:streak
 npm audit
 ```
 
