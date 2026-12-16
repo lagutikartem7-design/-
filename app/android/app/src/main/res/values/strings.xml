@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Обществоведение</string>
+    <string name="title_activity_main">Обществоведение</string>
+    <string name="package_name">by.study.obshchestvovedenie</string>
+    <string name="custom_url_scheme">by.study.obshchestvovedenie</string>
+</resources>

@@ -1,0 +1,10 @@
+.cache/
+app/node_modules/
+app/dist/
+app/public/data/
+app/android/.gradle/
+app/android/**/build/
+app/android/local.properties
+app/*.tsbuildinfo
+__pycache__/
+*.py[cod]

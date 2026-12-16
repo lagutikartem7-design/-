@@ -1,0 +1,25 @@
+{
+  "subject":"Обществоведение",
+  "version":2,
+  "note":"Content navigation manifest for a future app/web UI. This repository contains content and navigation metadata, not a rendered application.",
+  "tabs":[
+    {"id":"classes","label":"Классы и уроки","items":[
+      {"id":"grade-9","label":"9 класс","index":"grade-9/README.md","sectionReviews":"section-reviews/grade-9/","synthesis":"synthesis/grade-9.md","finalTest":"section-reviews/final-tests/grade-9.json","textbookSections":4,"paragraphs":22},
+      {"id":"grade-10","label":"10 класс","index":"grade-10/README.md","sectionReviews":"section-reviews/grade-10/","synthesis":"synthesis/grade-10.md","finalTest":"section-reviews/final-tests/grade-10.json","textbookSections":4,"paragraphs":23},
+      {"id":"grade-11","label":"11 класс","index":"grade-11/README.md","sectionReviews":"section-reviews/grade-11/","synthesis":"synthesis/grade-11.md","finalTest":"section-reviews/final-tests/grade-11.json","textbookSections":4,"paragraphs":23}
+    ]},
+    {"id":"section-review","label":"Итоги разделов","index":"section-reviews/README.md","items":[{"id":"grade-9","label":"9 класс","folder":"section-reviews/grade-9/"},{"id":"grade-10","label":"10 класс","folder":"section-reviews/grade-10/"},{"id":"grade-11","label":"11 класс","folder":"section-reviews/grade-11/"}]},
+    {"id":"user-materials","label":"Материалы пользователя","index":"source-materials/README.md","manifest":"source-materials/user-materials.json","reviewStatus":"source-materials/ready-note-review-status.json","findings":"source-materials/review-findings.md","itemCount":109,"note":"77 PDF originals are linked in origin/main rather than duplicated into this branch; 32 images and the §16 PDF are copied locally."},
+    {"id":"cheatsheets","label":"Шпаргалки по шести темам","index":"cheatsheets/README.md","items":[
+      {"id":"person-society-culture","label":"Человек. Общество. Культура","questionTarget":8,"sharePercent":18,"weightSource":"user-provided; official year/source not verified","page":"cheatsheets/01-person-society-culture.md"},
+      {"id":"social-sphere","label":"Социальная сфера","questionTarget":6,"sharePercent":14,"weightSource":"user-provided; official year/source not verified","page":"cheatsheets/02-social-sphere.md"},
+      {"id":"spiritual-sphere","label":"Духовная сфера","questionTarget":6,"sharePercent":14,"weightSource":"user-provided; official year/source not verified","page":"cheatsheets/03-spiritual-sphere.md"},
+      {"id":"economic-sphere","label":"Экономическая сфера","questionTarget":8,"sharePercent":18,"weightSource":"user-provided; official year/source not verified","page":"cheatsheets/04-economic-sphere.md"},
+      {"id":"political-sphere","label":"Политическая сфера","questionTarget":6,"sharePercent":14,"weightSource":"user-provided; official year/source not verified","page":"cheatsheets/05-political-sphere.md"},
+      {"id":"law","label":"Право","questionTarget":10,"sharePercent":22,"weightSource":"user-provided; official year/source not verified","page":"cheatsheets/06-law.md"}
+    ]},
+    {"id":"exam-practice","label":"Практика ЦЭ/ЦТ","page":"exam-practice/README.md","status":"provided-practice-files-reviewed; external-sdamgia-links-link-only","mockTest":"section-reviews/final-tests/mock-44.json"},
+    {"id":"progress","label":"Мой прогресс","page":"APP_STRUCTURE.md#прогресс-и-повторение","status":"future-ui-specification-only"},
+    {"id":"supplements","label":"Дополнительные материалы","page":"supplement-index.md"}
+  ]
+}

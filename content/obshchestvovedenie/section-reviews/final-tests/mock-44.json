@@ -1,0 +1,17 @@
+{
+  "id":"mock-44-cross-theme",
+  "title":"Сквозная тренировка по шести тематическим разделам · 44 задания",
+  "subject":"obshchestvovedenie",
+  "type":"composed-section-test",
+  "questionCount":44,
+  "format":"Авторская аналоговая форма, собранная из section-review задач в форматах A/B. Не официальный вариант, не копия прошлогоднего ЦЭ/ЦТ.",
+  "allocationSource":"Ориентир количества и долей сообщён пользователем; год официальной спецификации не подтверждён.",
+  "sections":[
+    {"section":"Человек. Общество. Культура","targetCount":8,"sharePercent":18,"questionRefs":[{"quiz":"../grade-9/section-01-quiz.json","questionIds":["A1","A2","A3","A4","B1","B2","B3","B4"]}]},
+    {"section":"Социальная сфера","targetCount":6,"sharePercent":14,"questionRefs":[{"quiz":"../grade-9/section-02-quiz.json","questionIds":["A2","A3","B1"]},{"quiz":"../grade-10/section-01-quiz.json","questionIds":["A2","A3","B1"]}]},
+    {"section":"Духовная сфера","targetCount":6,"sharePercent":14,"questionRefs":[{"quiz":"../grade-10/section-04-quiz.json","questionIds":["A1","A2","A3","B1","B2","B3"]}]},
+    {"section":"Экономическая сфера","targetCount":8,"sharePercent":18,"questionRefs":[{"quiz":"../grade-10/section-03-quiz.json","questionIds":["A1","A2","A3","A4","B1","B2","B3","B4"]}]},
+    {"section":"Политическая сфера","targetCount":6,"sharePercent":14,"questionRefs":[{"quiz":"../grade-10/section-02-quiz.json","questionIds":["A1","A3","A4","B1","B2","B4"]}]},
+    {"section":"Право","targetCount":10,"sharePercent":22,"questionRefs":[{"quiz":"../grade-9/section-03-quiz.json","questionIds":["A1","A2","A4","B1","B2","B3","B4"]},{"quiz":"../grade-11/section-03-quiz.json","questionIds":["A1","A2","A4"]}]}
+  ]
+}
