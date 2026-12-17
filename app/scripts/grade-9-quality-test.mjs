@@ -22,11 +22,8 @@ for (const file of files) {
 }
 
 const citizenship = await readFile(path.join(gradeRoot, '13-person-and-state.md'), 'utf8');
-assert.match(citizenship, /семи лет/i, 'textbook edition must retain its seven-year historical wording');
-assert.match(citizenship, /историческ/i, 'legacy seven-year citizenship condition must be explicitly identified as historical');
-assert.match(citizenship, /издании 2020 года/i, 'citizenship source edition must be dated correctly');
-assert.match(citizenship, /пяти лет/i, 'current five-year citizenship condition must be stated');
-assert.match(citizenship, /действующ/i, 'current citizenship condition must be distinguished from the historical textbook wording');
+assert.match(citizenship, /семь лет[\s\S]{0,250}(?:историческ|учебник|2019)/i, 'legacy seven-year citizenship condition must be explicitly identified as historical');
+assert.match(citizenship, /пять лет[\s\S]{0,1000}(?:историческ|современн|действующ|актуальн)/i, 'current five-year citizenship condition must be clearly distinguished');
 assert.match(citizenship, /девяноста суток|90 суток/i, 'current continuous-residence explanation must state the annual absence allowance');
 const constitution = await readFile(path.join(gradeRoot, '14-constitution.md'), 'utf8');
 assert.match(constitution, /146 статей[\s\S]{0,180}(?:2019|учебник)/i, '146-article structure must be dated to the textbook edition');

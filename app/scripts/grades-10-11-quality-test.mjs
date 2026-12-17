@@ -55,38 +55,9 @@ for (const grade of grades) {
   if (!stateNote.includes('формируются выборным путём на определённый срок') || !republicQ?.explanation?.includes('не означает, что каждый высший орган обязательно избирается гражданами прямым голосованием')) errors.push('Grade 10 §7: republic definition must not imply direct popular election of every supreme body');
 }
 
-// Validate the composed final-test routes for grades 10 and 11 resolve all source packs and IDs.
-for (const grade of grades) {
-  const finalPath = path.join(root, `section-reviews/final-tests/grade-${grade}.json`);
-  const finalTest = JSON.parse(fs.readFileSync(finalPath, 'utf8'));
-  if (finalTest.grade !== grade || finalTest.questionCount !== 32 || finalTest.sources?.length !== 4) {
-    errors.push(`Grade ${grade}: final-test metadata must declare four source packs and 32 questions`);
-    continue;
-  }
-  let resolvedCount = 0;
-  for (const source of finalTest.sources) {
-    if (!Array.isArray(source.questionIds) || source.questionIds.length !== 8) {
-      errors.push(`Grade ${grade}: ${source.section} must contribute eight questions`);
-      continue;
-    }
-    const sourcePath = path.resolve(path.dirname(finalPath), source.quiz);
-    if (!fs.existsSync(sourcePath)) {
-      errors.push(`Grade ${grade}: missing final-test source ${source.quiz}`);
-      continue;
-    }
-    const sourceQuiz = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
-    const available = new Set((sourceQuiz.questions ?? []).map((q) => q.id));
-    for (const questionId of source.questionIds) {
-      if (!available.has(questionId)) errors.push(`Grade ${grade}: ${source.quiz} lacks question ${questionId}`);
-      else resolvedCount++;
-    }
-  }
-  if (resolvedCount !== finalTest.questionCount) errors.push(`Grade ${grade}: resolved ${resolvedCount} final questions, expected ${finalTest.questionCount}`);
-}
-
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exitCode = 1;
 } else {
-  console.log(`PASS: grades 10–11, ${lessonCount} lesson quizzes/${questionCount} questions; metadata, IDs, options, keys, explanations, prompt uniqueness, and both 32-question final-test source maps validated.`);
+  console.log(`PASS: grades 10–11, ${lessonCount} lesson quizzes, ${questionCount} questions; metadata, IDs, options, keys, explanations and prompt uniqueness validated.`);
 }

@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-15",
+  "branch": "arena/142db111-repo",
+  "validator": "PASS: 68 lesson notes and 68 lesson quizzes; 12 section-review packs and 4 composed tests; structural only",
+  "py_compile": "PASS",
+  "git_diff_check": "PASS",
+  "lessonCount": 68,
+  "lessonQuizCount": 68,
+  "lessonQuizQuestions": 605,
+  "questionDistribution": {
+    "8": 37,
+    "9": 1,
+    "10": 30
+  },
+  "markdownInternalLinksChecked": 561,
+  "brokenMarkdownInternalLinks": [],
+  "userMaterials": 109,
+  "missingOriginalsInOriginMain": [],
+  "copiedFilesCount": 33,
+  "copiedFilesHashMismatches": [],
+  "readyNotePdfs": 48,
+  "readyNotePdfsTextExtracted": 46,
+  "sectionReviewQuizzes": 12,
+  "sectionReviewQuestions": 96,
+  "composedTestManifests": [
+    {
+      "file": "grade-10.json",
+      "title": "Итоговое обобщение 10 класса",
+      "declaredQuestions": 32,
+      "ownQuestionArray": false,
+      "sectionReferences": false
+    },
+    {
+      "file": "grade-11.json",
+      "title": "Итоговое обобщение 11 класса",
+      "declaredQuestions": 32,
+      "ownQuestionArray": false,
+      "sectionReferences": false
+    },
+    {
+      "file": "grade-9.json",
+      "title": "Итоговое обобщение 9 класса",
+      "declaredQuestions": 32,
+      "ownQuestionArray": false,
+      "sectionReferences": false
+    },
+    {
+      "file": "mock-44.json",
+      "title": "Сквозная тренировка по шести тематическим разделам · 44 задания",
+      "declaredQuestions": 44,
+      "ownQuestionArray": false,
+      "sectionReferences": true
+    }
+  ],
+  "lessonAssetReferences": 141,
+  "externalReachability": "Not tested; there is no live application and external URLs were not fetched."
+}

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { recordStudyDay } from './streak.mjs';
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BookOpen, Check, CheckCircle2,
   ChevronDown, CircleHelp, Clock3, FileText, Flame, GraduationCap, Home, Layers3, Menu, Moon,
@@ -36,6 +35,14 @@ function readProgress():Progress {
       lastStudyDate: typeof value.lastStudyDate === 'string' ? value.lastStudyDate : '',
     };
   } catch { return EMPTY_PROGRESS; }
+}
+function localDayKey(date:Date){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;}
+function recordStudyDay(progress:Progress):Progress{
+  const today=localDayKey(new Date());
+  if(progress.lastStudyDate===today)return progress;
+  const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+  const streakDays=progress.lastStudyDate===localDayKey(yesterday)?progress.streakDays+1:1;
+  return {...progress,streakDays,lastStudyDate:today};
 }
 function useProgress() {
   const [progress,setProgress]=useState<Progress>(readProgress);

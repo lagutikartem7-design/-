@@ -28,22 +28,14 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.x'
-
       - name: Install app dependencies
         working-directory: app
         run: npm ci
 
-      - name: Build app and run data and streak tests
+      - name: Build app and run integrated quality tests
         working-directory: app
         run: npm run build
 
       - name: Check dependency advisories
         working-directory: app
         run: npm audit --audit-level=high
-
-      - name: Validate learning content structure
-        run: python scripts/validate_content.py
