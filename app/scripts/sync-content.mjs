@@ -6,6 +6,12 @@ const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const repoRoot = path.resolve(appRoot, '..');
 const sourceRoot = path.join(repoRoot, 'content', 'obshchestvovedenie');
 const targetRoot = path.join(appRoot, 'public', 'data', 'obshchestvovedenie');
+
+function gradeNumber(gradeId) {
+  const match = /^grade-(\d+)$/.exec(gradeId);
+  if (!match) throw new Error(`Invalid grade directory: ${gradeId}`);
+  return Number(match[1]);
+}
 await mkdir(path.dirname(targetRoot), { recursive: true });
 await rm(targetRoot, { recursive: true, force: true });
 await cp(sourceRoot, targetRoot, { recursive: true });
@@ -27,12 +33,12 @@ for (const grade of ['grade-9', 'grade-10', 'grade-11']) {
     try { questionCount = JSON.parse(await readFile(quizPath, 'utf8')).questions?.length ?? 0; } catch {}
     lessons.push({
       id: `${grade}-${String(paragraph).padStart(2, '0')}`,
-      grade: Number(grade.slice(-1)), paragraph, title, idea, pages, questionCount,
+      grade: gradeNumber(grade), paragraph, title, idea, pages, questionCount,
       file: `/${grade}/${file}`,
       quizFile: `/${grade}/${quizFile}`,
     });
   }
-  grades.push({ id: grade, grade: Number(grade.slice(-1)), lessonCount: lessons.length, lessons });
+  grades.push({ id: grade, grade: gradeNumber(grade), lessonCount: lessons.length, lessons });
 }
 const sections = [];
 for (const grade of ['grade-9', 'grade-10', 'grade-11']) {
@@ -46,7 +52,7 @@ for (const grade of ['grade-9', 'grade-10', 'grade-11']) {
     const sectionNumber = Number(file.slice(8, 10));
     sections.push({
       id: `${grade}-section-${String(sectionNumber).padStart(2, '0')}`,
-      grade: Number(grade.slice(-1)), section: sectionNumber,
+      grade: gradeNumber(grade), section: sectionNumber,
       title: quiz.sectionTitle || raw.match(/^#\s+(.+)$/m)?.[1]?.trim() || `Раздел ${sectionNumber}`,
       idea: raw.match(/🎯\s*\*\*Рамка раздела:\*\*\s*(.+)/)?.[1]?.trim() || '',
       pages: quiz.source?.printedPages || '',

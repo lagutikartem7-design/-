@@ -7,8 +7,18 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dataRoot = path.join(root, 'public', 'data', 'obshchestvovedenie');
 const catalog = JSON.parse(await readFile(path.join(dataRoot, 'catalog.json'), 'utf8'));
 const materialManifest = JSON.parse(await readFile(path.join(dataRoot, 'source-materials', 'user-materials.json'), 'utf8'));
+assert.deepEqual(catalog.grades.map(({ grade }) => grade), [9, 10, 11], 'grade numbers must match their full grade directory names');
+assert.deepEqual(catalog.grades.map(({ lessonCount }) => lessonCount), [22, 23, 23], 'lesson counts must match the three source grades');
+for (const grade of catalog.grades) {
+  for (const lesson of grade.lessons) assert.equal(lesson.grade, grade.grade, `${lesson.id} grade matches its catalog group`);
+}
 assert.equal(catalog.grades.reduce((n, g) => n + g.lessons.length, 0), 68, 'expected all 68 lessons');
 assert.equal(catalog.sections.length, 12, 'expected 12 section review packs');
+for (const section of catalog.sections) {
+  const grade = catalog.grades.find(item => item.id === section.id.split('-section-')[0]);
+  assert.ok(grade, `${section.id} references a known grade`);
+  assert.equal(section.grade, grade.grade, `${section.id} grade matches its catalog group`);
+}
 assert.equal(materialManifest.itemCount, 109, 'expected full 109 item source manifest');
 let lessonQuestions = 0;
 for (const grade of catalog.grades) {
