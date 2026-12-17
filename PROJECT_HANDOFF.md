@@ -25,7 +25,9 @@
 - `cd app && npx cap sync android` — PASS, Android assets синхронизированы.
 - `node --check app/public/sw.js` — PASS.
 
-HTTP smoke на Vite `:5174` — PASS: основные маршруты/данные и grade 9/10/11 возвращаются корректно. Linux Gradle wrapper имеет executable bit. Полный starter ZIP пересобран: 782 файла, около 22.8 MB; CRC, контентный и Android-каталоги проверены. Предыдущий starter, старый audit ZIP и дублирующий pass11 source ZIP удалены из рабочего дерева; Git history оставлена для rollback. Перед commit перепроверить `git diff --check`.
+HTTP smoke на Vite `:5174` — PASS: основные маршруты/данные и grade 9/10/11 возвращаются корректно. Linux Gradle wrapper имеет executable bit. Полный starter ZIP пересобран: 782 файла, около 22.8 MB; CRC, контентный и Android-каталоги проверены. Предыдущий starter, старый audit ZIP и дублирующий pass11 source ZIP удалены из рабочего дерева; Git history оставлена для rollback. `git diff --check` перед commit — PASS.
+
+Полная замена закоммичена и отправлена обычным push: `dd56a9a`. GitHub Project quality checks и CodeQL по этому commit завершились PASS (run IDs `50099798548` и `50099798830`).
 
 PASS автоматических тестов не подтверждает фактическую точность каждого нового вопроса/ключа и не заменяет пользовательскую/content review.
 
@@ -39,4 +41,4 @@ PASS автоматических тестов не подтверждает ф�
 
 ## Следующий шаг
 
-Локальные проверки и полная пересборка starter ZIP завершены; осталось закоммитить замену и обычным push отправить её только в `arena/142db111-repo`. Не оставлять прежний starter, audit архив или source ZIP как дубликаты в текущем дереве.
+Следующий этап — ручная проверка UI/PWA offline и Android, если доступна среда с JDK/SDK. Не возвращать прежние starter/audit/source ZIP и старый app/content код в рабочее дерево; Git history остаётся rollback-путём.
