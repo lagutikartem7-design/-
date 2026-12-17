@@ -63,8 +63,8 @@ def validate_quiz(path: Path, paragraph: int, note_pages: str) -> None:
     if not isinstance(questions, list):
         fail(f"{rel}: questions must be an array")
         return
-    if not 6 <= len(questions) <= 10:
-        fail(f"{rel}: {len(questions)} questions; expected 6–10")
+    if not 6 <= len(questions) <= 12:
+        fail(f"{rel}: {len(questions)} questions; expected 6–12")
     if data.get("questionCount") != len(questions):
         fail(f"{rel}: questionCount={data.get('questionCount')!r}, actual={len(questions)}")
 
@@ -338,9 +338,58 @@ def validate_section_review_packs() -> tuple[int, int]:
         except (OSError, json.JSONDecodeError) as exc:
             fail(f"{rel}: invalid composed-test JSON: {exc}")
             continue
+        if data.get("type") == "single-combined-test":
+            questions = data.get("questions")
+            if not isinstance(questions, list) or len(questions) != 32 or data.get("questionCount") != 32:
+                fail(f"{rel}: standalone final test must contain and declare 32 questions")
+                continue
+            if "не официальный" not in data.get("format", "").lower():
+                fail(f"{rel}: standalone practice test must be explicitly labelled non-official")
+            question_ids: set[str] = set()
+            section_counts: dict[int, int] = {}
+            for index, question in enumerate(questions, 1):
+                label = f"{rel}: question {index}"
+                if not isinstance(question, dict):
+                    fail(f"{label} must be an object")
+                    continue
+                qid = question.get("id")
+                if not isinstance(qid, str) or not qid.strip() or qid in question_ids:
+                    fail(f"{label} has an empty or duplicate id")
+                else:
+                    question_ids.add(qid)
+                if question.get("type") not in {"single", "multiple"}:
+                    fail(f"{label} has unsupported type {question.get('type')!r}")
+                if not isinstance(question.get("prompt"), str) or not question.get("prompt", "").strip():
+                    fail(f"{label} has an empty prompt")
+                if not isinstance(question.get("explanation"), str) or not question.get("explanation", "").strip():
+                    fail(f"{label} has no explanation")
+                options = question.get("options")
+                if not isinstance(options, list) or len(options) < 2:
+                    fail(f"{label} must have at least two options")
+                    continue
+                option_ids = [option.get("id") for option in options if isinstance(option, dict)]
+                if len(option_ids) != len(options) or len(option_ids) != len(set(option_ids)) or any(not isinstance(x, str) or not x for x in option_ids):
+                    fail(f"{label} has invalid or duplicate option ids")
+                if any(not isinstance(option.get("text"), str) or not option.get("text", "").strip() for option in options if isinstance(option, dict)):
+                    fail(f"{label} has an empty option")
+                answers = question.get("correctOptionIds")
+                if not isinstance(answers, list) or not answers or len(answers) != len(set(answers)) or not set(answers).issubset(set(option_ids)):
+                    fail(f"{label} has an invalid answer key")
+                elif question.get("type") == "single" and len(answers) != 1:
+                    fail(f"{label} is single-answer but has {len(answers)} correct options")
+                section = question.get("section")
+                if not isinstance(section, int) or section not in {1, 2, 3, 4}:
+                    fail(f"{label} has invalid section metadata")
+                else:
+                    section_counts[section] = section_counts.get(section, 0) + 1
+            if section_counts != {1: 8, 2: 8, 3: 8, 4: 8}:
+                fail(f"{rel}: final-test section distribution must be 8 questions per section")
+            continue
         if data.get("type") != "composed-section-test":
             fail(f"{rel}: unexpected composed test type")
             continue
+        if path.name.startswith("grade-") and data.get("questionCount") != 32:
+            fail(f"{rel}: composed final test must declare 32 questions")
         refs: list[tuple[Path, list]] = []
         if isinstance(data.get("sources"), list):
             for source in data["sources"]:

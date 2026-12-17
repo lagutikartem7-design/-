@@ -20,6 +20,13 @@ for (const section of catalog.sections) {
   assert.equal(section.grade, grade.grade, `${section.id} grade matches its catalog group`);
 }
 assert.equal(materialManifest.itemCount, 109, 'expected full 109 item source manifest');
+const offlineAssets = JSON.parse(await readFile(path.join(root, 'public', 'offline-assets.json'), 'utf8'));
+assert.ok(offlineAssets.includes('/data/obshchestvovedenie/catalog.json'), 'offline manifest includes the generated course catalog');
+assert.ok(offlineAssets.length >= 220, 'offline manifest covers synchronized lesson/review files and metadata');
+for (const asset of offlineAssets) {
+  assert.ok(asset.startsWith('/data/obshchestvovedenie/'), `${asset} stays within course data`);
+  await access(path.join(root, 'public', asset.slice(1)));
+}
 function validateQuiz(quiz, context) {
   assert.ok(quiz && typeof quiz === 'object', `${context} is an object`);
   assert.ok(typeof quiz.id === 'string' && quiz.id.trim(), `${context} has an id`);
@@ -80,7 +87,7 @@ for (const section of catalog.sections) {
   quizIds.add(quiz.id);
   sectionQuestions += quiz.questions.length;
 }
-assert.equal(lessonQuestions, 605, 'expected 605 lesson questions');
+assert.equal(lessonQuestions, 618, 'expected 618 lesson questions');
 assert.equal(sectionQuestions, 96, 'expected 96 section review questions');
 const copied = materialManifest.items.filter(item => item.copiedToCurrentBranch);
 for (const item of copied) {

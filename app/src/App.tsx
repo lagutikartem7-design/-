@@ -22,11 +22,24 @@ const DATA='/data/obshchestvovedenie';
 const EMPTY_PROGRESS:Progress={doneQuizzes:[],completedLessons:[],bookmarks:[],attempts:[],streakDays:0,lastStudyDate:''};
 
 function readProgress():Progress {
-  try { return { ...EMPTY_PROGRESS, ...JSON.parse(localStorage.getItem('obsh-progress')||'{}') }; } catch { return EMPTY_PROGRESS; }
+  try {
+    const raw = localStorage.getItem('obsh-progress');
+    if (!raw) return EMPTY_PROGRESS;
+    const value = JSON.parse(raw);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return EMPTY_PROGRESS;
+    const strings = (v:unknown):string[] => Array.isArray(v) ? v.filter((x):x is string => typeof x === 'string') : [];
+    const attempts = Array.isArray(value.attempts) ? value.attempts.filter((a:any) => a && typeof a.quizId === 'string' && Number.isFinite(a.percent) && typeof a.date === 'string').slice(-100) : [];
+    return {
+      doneQuizzes: strings(value.doneQuizzes), completedLessons: strings(value.completedLessons),
+      bookmarks: strings(value.bookmarks), attempts,
+      streakDays: Number.isSafeInteger(value.streakDays) && value.streakDays >= 0 ? value.streakDays : 0,
+      lastStudyDate: typeof value.lastStudyDate === 'string' ? value.lastStudyDate : '',
+    };
+  } catch { return EMPTY_PROGRESS; }
 }
 function useProgress() {
   const [progress,setProgress]=useState<Progress>(readProgress);
-  useEffect(()=>{localStorage.setItem('obsh-progress',JSON.stringify(progress));},[progress]);
+  useEffect(()=>{try{localStorage.setItem('obsh-progress',JSON.stringify(progress));}catch{/* Storage may be disabled or full; keep the current session usable. */}},[progress]);
   return {progress,setProgress};
 }
 const gradeLabel=(grade:number)=>`${grade} класс`;
@@ -74,6 +87,7 @@ function AppShell({catalog,lessons,progress,setProgress,materials,savedLesson}:{
         <Route path="/sections" element={<SectionsPage sections={catalog.sections}/>}/>
         <Route path="/section/:grade/:file" element={<SectionDetailPage sections={catalog.sections}/>}/>
         <Route path="/section-quiz/:grade/:file" element={<SectionQuizPage sections={catalog.sections} setProgress={setProgress}/>}/>
+        <Route path="/final-test/:grade" element={<FinalTestPage setProgress={setProgress}/>}/>
         <Route path="/progress" element={<ProgressPage lessons={lessons} progress={progress}/>}/>
         <Route path="/materials" element={<MaterialsPage materials={materials}/>}/>
         <Route path="*" element={<NotFound/>}/>
@@ -128,7 +142,8 @@ function LessonPage({lessons,progress,setProgress}:{lessons:Lesson[];progress:Pr
 function SectionsPage({sections}:{sections:Section[]}){
   const [grade,setGrade]=useState<number|null>(null);
   const visible=sections.filter(s=>grade===null||s.grade===grade);
-  return <div className="page-enter"><PageTitle eyebrow="ИТОГИ РАЗДЕЛОВ" title="Собери знания в систему" description="12 сводных карточек по реальным разделам учебников и короткие тренажёры к ним."/><div className="grade-filter section-filters">{[null,9,10,11].map(g=><button key={g??'all'} className={grade===g?'selected':''} onClick={()=>setGrade(g)}>{g?`${g} класс`:'Все классы'}</button>)}</div><div className="section-cards">{visible.map(section=><Link key={section.id} to={`/section/${section.grade}/${section.file.split('/').pop()}`} className={`section-card section-tone-${section.grade}`}><div className="section-card-top"><span className={`grade-pill grade-${section.grade}`}>{section.grade}</span><span className="section-number">РАЗДЕЛ {String(section.section).padStart(2,'0')}</span><ArrowUpRight size={17}/></div><h2>{section.title.replace(/^Итоговое повторение\s*[·—-]\s*\d+ класс\s*[·—-]\s*/,'')}</h2><p>{section.idea}</p><div className="section-card-meta"><span><FileText size={14}/>{section.paragraphs}</span><span><CircleHelp size={14}/>{section.questionCount} заданий</span></div><div className="section-card-cta">Открыть обзор <ArrowRight size={15}/></div></Link>)}</div><div className="notice-card"><ShieldCheck size={18}/><p>Тренажёры — авторская практика по учебным материалам, а не официальные варианты ЦЭ/ЦТ.</p></div></div>;
+  return <div className="page-enter"><PageTitle eyebrow="ИТОГИ РАЗДЕЛОВ" title="Собери знания в систему" description="12 сводных карточек по реальным разделам учебников и короткие тренажёры к ним."/><div className="grade-filter section-filters">{[null,9,10,11].map(g=><button key={g??'all'} className={grade===g?'selected':''} onClick={()=>setGrade(g)}>{g?`${g} класс`:'Все классы'}</button>)}</div><div className="section-cards">{visible.map(section=><Link key={section.id} to={`/section/${section.grade}/${section.file.split('/').pop()}`} className={`section-card section-tone-${section.grade}`}><div className="section-card-top"><span className={`grade-pill grade-${section.grade}`}>{section.grade}</span><span className="section-number">РАЗДЕЛ {String(section.section).padStart(2,'0')}</span><ArrowUpRight size={17}/></div><h2>{section.title.replace(/^Итоговое повторение\s*[·—-]\s*\d+ класс\s*[·—-]\s*/,'')}</h2><p>{section.idea}</p><div className="section-card-meta"><span><FileText size={14}/>{section.paragraphs}</span><span><CircleHelp size={14}/>{section.questionCount} заданий</span></div><div className="section-card-cta">Открыть обзор <ArrowRight size={15}/></div></Link>)}</div>{(grade===null||[9,10,11].includes(grade))&&<div className="practice-feature final-test-feature"><div className="feature-orb"><GraduationCap size={25}/></div><div><span className="eyebrow">ФИНАЛЬНОЕ ПОВТОРЕНИЕ{grade===null?' · 9–11 КЛАССЫ':` · ${grade} КЛАСС`}</span><h2>Проверь весь курс за один подход</h2><p>32 задания по четырём разделам учебника с перемешанными вариантами и объяснениями.</p></div><div className="final-test-links">{(grade===null?[9,10,11]:[grade]).map(g=><Link key={g} className="button button-dark" to={`/final-test/${g}`}>{g} класс <ArrowRight size={16}/></Link>)}</div></div>}
+    <div className="notice-card"><ShieldCheck size={18}/><p>Тренажёры — авторская практика по учебным материалам, а не официальные варианты ЦЭ/ЦТ.</p></div></div>;
 }
 function SectionDetailPage({sections}:{sections:Section[]}){
   const {grade='9',file=''}=useParams();const section=sections.find(s=>s.grade===Number(grade)&&s.file.endsWith(file));const [markdown,setMarkdown]=useState('');const [error,setError]=useState(false);
@@ -148,8 +163,15 @@ function SectionQuizPage({sections,setProgress}:{sections:Section[];setProgress:
   if(!section)return <NotFound/>;if(error)return <EmptyState title="Тренажёр не загрузился" text="Вернитесь к обзору раздела."/>;if(!quiz)return <div className="load-state"><div className="loader-orbit"/><span>Готовим тренажёр…</span></div>;
   return <QuizRunner key={quiz.id} quiz={quiz} title={section.title.replace(/^Итоговое повторение\s*[·—-]\s*\d+ класс\s*[·—-]\s*/,'')} grade={section.grade} backHref={`/section/${section.grade}/${section.file.split('/').pop()}`} sectionMode onFinish={(total,count,percent)=>{setProgress(p=>({...p,attempts:[...p.attempts,{quizId:`section-${quiz.id}`,percent,date:new Date().toISOString()}]}));navigate('/progress',{state:{lastResult:{title:section.title,percent,total,questions:count}}})}}/>;
 }
+function FinalTestPage({setProgress}:{setProgress:(p:Progress|((x:Progress)=>Progress))=>void}){
+  const {grade='9'}=useParams();const [quiz,setQuiz]=useState<Quiz|null>(null);const [error,setError]=useState(false);const navigate=useNavigate();
+  useEffect(()=>{let active=true;setQuiz(null);setError(false);if(!['9','10','11'].includes(grade)){setError(true);return;}fetch(`${DATA}/section-reviews/final-tests/grade-${grade}.json`).then(r=>{if(!r.ok)throw Error('final metadata');return r.json()}).then(async meta=>{if(Array.isArray(meta.questions)&&meta.questions.length){return meta;}if(!Array.isArray(meta.sources)||meta.sources.length!==4)throw Error('final sources');const packs=await Promise.all(meta.sources.map(async(source:any)=>{const response=await fetch(`${DATA}/section-reviews/final-tests/${source.quiz}`);if(!response.ok)throw Error(`section ${source.quiz}`);return {source,quiz:await response.json()};}));const questions:Question[]=[];for(const [sectionIndex,pack] of packs.entries()){for(const questionId of pack.source.questionIds??[]){const found=pack.quiz.questions?.find((q:Question)=>q.id===questionId);if(!found)throw Error(`missing ${questionId}`);questions.push({...found,id:`s${sectionIndex+1}-${found.id}`,options:found.options.map((o:Option)=>({...o,id:`s${sectionIndex+1}-${found.id}-${o.id}`})),correctOptionIds:found.correctOptionIds.map((id:string)=>`s${sectionIndex+1}-${found.id}-${id}`)});}}if(questions.length!==meta.questionCount)throw Error('final question count');return {...meta,questions};}).then((result)=>{if(active)setQuiz(result);}).catch(()=>{if(active)setError(true);});return()=>{active=false;};},[grade]);
+  if(error)return <EmptyState title="Итоговый тест не загрузился" text="Проверьте синхронизацию учебных материалов."/>;
+  if(!quiz)return <div className="load-state"><div className="loader-orbit"/><span>Собираем итоговый тест…</span></div>;
+  return <QuizRunner key={quiz.id} quiz={quiz} title={`Итоговый тест · ${grade} класс`} grade={Number(grade)} backHref="/sections" sectionMode onFinish={(total,count,percent)=>{setProgress(p=>{const updated=recordStudyDay(p);return {...updated,attempts:[...updated.attempts,{quizId:`final-grade-${grade}`,percent,date:new Date().toISOString()}]}});navigate('/progress',{state:{lastResult:{title:`Итоговый тест · ${grade} класс`,percent,total,questions:count}}})}}/>;
+}
 function QuizRunner({quiz,title,grade,backHref,onFinish,sectionMode=false}:{quiz:Quiz;title:string;grade:number;backHref:string;sectionMode?:boolean;onFinish:(total:number,count:number,percent:number)=>void}){
-  const [idx,setIdx]=useState(0);const [selected,setSelected]=useState<string[]>([]);const [answers,setAnswers]=useState<boolean[]>([]);const [checked,setChecked]=useState(false);const question=quiz.questions[idx];
+  const [idx,setIdx]=useState(0);const [selected,setSelected]=useState<string[]>([]);const [answers,setAnswers]=useState<boolean[]>([]);const [checked,setChecked]=useState(false);const randomizedQuestions=useMemo(()=>quiz.questions.map(q=>{const options=[...q.options];for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}return {...q,options};}),[quiz.id]);const question=randomizedQuestions[idx];
   if(!question)return <EmptyState title="В этом наборе пока нет вопросов" text="Выберите другой урок или раздел."/>;
   const isLast=idx===quiz.questions.length-1;const isCorrect=question.correctOptionIds.length===selected.length&&question.correctOptionIds.every(id=>selected.includes(id));const score=answers.filter(Boolean).length+(checked&&isCorrect?1:0);
   const toggle=(id:string)=>{if(checked)return;setSelected(prev=>question.type==='single'?[id]:prev.includes(id)?prev.filter(x=>x!==id):[...prev,id])};
@@ -171,7 +193,7 @@ function ProgressPage({lessons,progress}:{lessons:Lesson[];progress:Progress}){
 }
 
 function MaterialsPage({materials}:{materials:Materials|null}){
-  if(!materials)return <div className="page-enter"><PageTitle eyebrow="МАТЕРИАЛЫ" title="Материалы пользователя" description="Каталог подготовленных конспектов, схем и практических файлов."/><EmptyState title="Не удалось загрузить каталог" text="Проверьте подключение к интернету и попробуйте ещё раз."/><button className="button button-dark" style={{margin:'0 auto'}} onClick={()=>window.location.reload()}>Повторить загрузку</button></div>;
+  if(!materials)return <div className="page-enter"><PageTitle eyebrow="МАТЕРИАЛЫ" title="Материалы пользователя" description="Каталог подготовленных конспектов, схем и практических файлов."/><EmptyState title="Каталог загружается" text="Обновите страницу, если список не появился."/></div>;
   const copied=materials.items.filter(i=>i.copiedToCurrentBranch); const remote=materials.items.filter(i=>!i.copiedToCurrentBranch);
   return <div className="page-enter"><PageTitle eyebrow="МАТЕРИАЛЫ ПОЛЬЗОВАТЕЛЯ" title="Всё собрано по темам" description="Оригинальные пользовательские файлы сохранены отдельно от конспектов курса."/><div className="materials-summary"><div><span className="eyebrow">В КАТАЛОГЕ</span><b>{materials.itemCount}</b><span>исходных файлов</span></div><div><span className="eyebrow">В ЭТОМ ПАКЕТЕ</span><b>{copied.length}</b><span>локальных оригиналов</span></div><div><span className="eyebrow">ПО ССЫЛКАМ</span><b>{remote.length}</b><span>файлов требуют интернет</span></div></div><div className="notice-card"><ShieldCheck size={18}/><p>Ссылки на удалённые PDF открываются при наличии интернета. Сами ссылки не означают, что файл скачан или содержательно проверен.</p></div><div className="material-grid">{materials.items.map((item,i)=><MaterialCard item={item} key={`${item.filename}-${i}`}/>)}</div></div>;
 }

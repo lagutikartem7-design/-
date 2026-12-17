@@ -12,6 +12,7 @@ function gradeNumber(gradeId) {
   if (!match) throw new Error(`Invalid grade directory: ${gradeId}`);
   return Number(match[1]);
 }
+
 await mkdir(path.dirname(targetRoot), { recursive: true });
 await rm(targetRoot, { recursive: true, force: true });
 await cp(sourceRoot, targetRoot, { recursive: true });
@@ -73,3 +74,18 @@ const catalog = {
 };
 await writeFile(path.join(targetRoot, 'catalog.json'), JSON.stringify(catalog, null, 2));
 console.log(`Synced ${grades.reduce((sum, g) => sum + g.lessonCount, 0)} lessons and original content into public/data.`);
+
+// Build a complete local offline manifest from the synchronized content tree.
+async function collectFiles(dir, prefix = '') {
+  const entries = await readdir(dir, { withFileTypes: true });
+  const result = [];
+  for (const entry of entries) {
+    const relative = path.posix.join(prefix, entry.name);
+    if (entry.isDirectory()) result.push(...await collectFiles(path.join(dir, entry.name), relative));
+    else if (!entry.name.endsWith('.map')) result.push(`/data/obshchestvovedenie/${relative}`);
+  }
+  return result;
+}
+const offlineAssets = await collectFiles(targetRoot);
+await writeFile(path.join(appRoot, 'public', 'offline-assets.json'), JSON.stringify(offlineAssets));
+console.log(`Prepared ${offlineAssets.length} local files for offline caching.`);
